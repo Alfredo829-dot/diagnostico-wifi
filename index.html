@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Diagnóstico de tu WiFi e internet de casa: te dice qué mover. Velocidad, ping, DNS y cobertura por habitación. Desde el navegador, sin instalar apps.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Diag WiFi">
+  <title>Diagnóstico WiFi</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="top">
+      <div class="brand">
+        <img src="./icons/icon.svg" alt="" width="32" height="32">
+        <div>
+          <h1>Diagnóstico WiFi</h1>
+          <p class="tag">Te digo qué le puedes mover</p>
+        </div>
+      </div>
+      <div id="online-pill" class="pill on" aria-live="polite">En línea</div>
+    </header>
+
+    <main id="view" class="view"></main>
+
+    <nav class="tabbar" aria-label="Secciones">
+      <button type="button" data-nav="home" class="active">Inicio</button>
+      <button type="button" data-nav="lugares">Lugares</button>
+      <button type="button" data-nav="historial">Historial</button>
+      <button type="button" data-nav="modem">Módem</button>
+    </nav>
+  </div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
