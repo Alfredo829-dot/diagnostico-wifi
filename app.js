@@ -109,13 +109,14 @@
   }
 
   function jitterOf(samples) {
-    const a = samples.filter((x) => x != null);
-    if (a.length < 2) return 0;
-    const diffs = [];
-    for (let i = 1; i < a.length; i++) diffs.push(Math.abs(a[i] - a[i - 1]));
-    diffs.sort((x, y) => x - y);
-    const core = diffs.length >= 5 ? diffs.slice(0, Math.ceil(diffs.length * 0.8)) : diffs;
-    return mean(core);
+    const raw = samples.filter((x) => x != null);
+    if (raw.length < 2) return 0;
+    const med = median(raw);
+    const cap = Math.max(med * 2.5, med + 60);
+    const kept = raw.filter((x) => x <= cap);
+    const a = kept.length >= 3 ? kept : raw;
+    const m = mean(a);
+    return mean(a.map((x) => Math.abs(x - m)));
   }
 
   function loadPlan() {
