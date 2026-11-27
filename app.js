@@ -55,7 +55,7 @@
   const SERVICES = [
     { id: "google", name: "Google", url: "https://www.google.com/generate_204" },
     { id: "youtube", name: "YouTube", url: "https://www.youtube.com/generate_204" },
-    { id: "whatsapp", name: "WhatsApp", url: "https://www.whatsapp.com/favicon.ico" },
+    { id: "whatsapp", name: "WhatsApp", url: "https://www.whatsapp.com/" },
     { id: "meta", name: "Facebook / Meta", url: "https://www.facebook.com/favicon.ico" },
     { id: "freefire", name: "Free Fire (Garena)", url: "https://cdngarenanow-a.akamaihd.net/" },
     { id: "netflix", name: "Netflix / fast.com", url: "https://www.netflix.com/favicon.ico" }
@@ -294,14 +294,16 @@
       samples.push(ms);
       if (onOne) onOne(samples, i);
     }
-    const good = samples.filter((x) => x != null);
-    const warmup = good.length > 6 ? good.slice(2) : good;
-    const lost = samples.filter((x) => x == null).length;
+    const usable = samples.length > 6 ? samples.slice(2) : samples;
+    const good = usable.filter((x) => x != null);
+    const lost = usable.filter((x) => x == null).length;
     return {
       samples,
-      ping: median(warmup),
-      jitter: jitterOf(warmup),
-      lossPct: samples.length ? (lost / samples.length) * 100 : null
+      ping: median(good),
+      jitter: jitterOf(good),
+      lossCount: lost,
+      lossN: usable.length,
+      lossPct: usable.length ? (lost / usable.length) * 100 : null
     };
   }
 
@@ -564,9 +566,10 @@
       add(120, "Conéctate al WiFi de tu casa y vuelve a correr la prueba. Esta medición salió por datos móviles, no por tu red de casa.");
     }
 
-    if (r.lossPct != null && r.lossPct >= 5) {
+    const lost = r.lossCount != null ? r.lossCount : (r.lossPct != null && r.lossN ? Math.round(r.lossPct / 100 * r.lossN) : 0);
+    if (r.lossPct != null && r.lossPct >= 8 && lost >= 3) {
       add(100, `Reinicia el módem: apágalo 30 segundos y enciéndelo. Se están perdiendo muchos paquetes (${num(r.lossPct, 0)}%). Si cerca del módem sigue igual, habla con tu compañía.`);
-    } else if (r.lossPct != null && r.lossPct >= 2) {
+    } else if (r.lossPct != null && r.lossPct >= 4 && lost >= 2) {
       add(90, `Reinicia el módem (apágalo 30 segundos). Se pierden paquetes (${num(r.lossPct, 1)}%) y eso traba llamadas y juegos. Si sigue, prueba pegado al módem.`);
     }
 
@@ -1118,6 +1121,8 @@
       result.ping = idle.ping;
       result.jitter = idle.jitter;
       result.lossPct = idle.lossPct;
+      result.lossCount = idle.lossCount;
+      result.lossN = idle.lossN;
 
       if (!quick || opts.withSpeed !== false) {
         setProgress("down", "Midiendo descarga…", "0 Mbps");

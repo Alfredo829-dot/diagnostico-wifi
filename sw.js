@@ -1,4 +1,4 @@
-const CACHE = "diag-wifi-v3";
+const CACHE = "diag-wifi-v4";
 const ASSETS = [
   "./",
   "./index.html",
